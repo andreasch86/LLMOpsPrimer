@@ -124,24 +124,21 @@ https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/note
 - **GPU Labs (`01`, `02`, `09`, `10`):** In Colab, click **Runtime → Change runtime type → T4 GPU**. *(Lab 01 automatically detects T4 hardware and switches from `bf16` to `fp16`.)*
 - **CPU / API Labs (`03`, `05`, `06`, `07`, `08`):** The default **CPU** runtime works cleanly.
 
-### 3. Run the Bootstrap Cell First
-Because Colab opens only the single `.ipynb` file (without `src/utils/`), insert **one code cell at the very top** of the notebook and run it before Cell 1:
+### 3. Just Run Cell 1 (Automatic Repo & `src/` Bootstrap)
+Every notebook's first code cell automatically detects Google Colab (`"google.colab" in sys.modules`), clones this repository into `/content/LLMOpsPrimer` so `src/utils/` is immediately importable, and installs lightweight core dependencies (`python-dotenv`, `tabulate`, `jsonschema`, `httpx`, `openai`, `psutil`) without triggering a Colab runtime restart.
+
+- **Lab 01 (`01_peft_qlora_finetuning.ipynb`):** Also auto-installs `peft`, `trl`, `bitsandbytes`, `datasets`, and `accelerate` when a T4 GPU runtime is active.
+- **Labs 05, 07, 08 (Optional Extras):** If running those labs in Colab, run the matching one-liner in a cell after Cell 1:
 
 ```python
-# 1. Clone the repository so `src/utils/` is available
-!git clone https://github.com/andreasch86/LLMOpsPrimer.git
-%cd LLMOpsPrimer
+# Lab 05 (Hybrid RAG):
+!pip install -q qdrant-client rank-bm25 sentence-transformers
 
-# 2. Install core dependencies (required for every lab)
-!pip install -q -e .
+# Lab 07 (Multi-Agent & MCP):
+!pip install -q langgraph langgraph-checkpoint-sqlite langchain-core langchain-openai mcp
 
-# 3. Uncomment ONLY the optional group needed for your current lab:
-# !pip install -q -e ".[finetuning]"   # Lab 01 (with T4 GPU enabled)
-# !pip install -q -e ".[inference]"    # Labs 02, 04
-# !pip install -q -e ".[rag]"          # Lab 05
-# !pip install -q -e ".[agents]"       # Labs 06, 07
-# !pip install -q -e ".[evals]"        # Lab 08
-# !pip install -q -e ".[ssm]"          # Labs 09, 10
+# Lab 08 (Evals & OpenTelemetry):
+!pip install -q opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp sentence-transformers
 ```
 
 ### 4. (Optional) Pass an API Key Safely via Colab Secrets
