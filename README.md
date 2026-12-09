@@ -10,6 +10,7 @@ Skip beginner Python/PyTorch boilerplate. Every lab focuses on **systems mechani
 
 ```text
 .
+├── LICENSE                                    # Apache License 2.0 (Copyright 2026 Andrea Head)
 ├── README.md                                  # Hardware matrix, setup, and 10-week execution plan
 ├── pyproject.toml                             # uv/pip dependency groups (inference, finetuning, rag, agents, evals, ssm)
 ├── .env.example                               # Local OpenAI-compatible URLs, cloud fallbacks, OTLP/Langfuse endpoints
@@ -131,3 +132,13 @@ python scripts/validate_repo.py
 1. **No Toy Abstractions:** When a concept matters operationally (e.g., TTFT vs. TPOT streaming measurement, RRF fusion, ReAct tool-loop state machines, KV-cache byte accounting), we implement it transparently in `src/utils/` or directly in notebook cells before introducing frameworks.
 2. **Deterministic Verification Everywhere:** LLM-as-a-judge is treated as a *secondary* signal. Every lab prioritizes schema validation, SQL/code execution checks, retrieval IR metrics, and exact trajectory assertions first.
 3. **Production Challenges:** Every notebook concludes with 2–3 Staff-level engineering challenges covering real operational incidents (KV-cache OOM under tail prompts, prompt-injection via tool output, reranker latency budgets, adapter hot-swapping).
+
+---
+
+## License
+
+Copyright 2026 Andrea Head.
+
+Licensed under the [Apache License, Version 2.0](LICENSE) (the "License"); you may not use this repository except in compliance with the License. You may obtain a copy of the License at <http://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software and materials distributed under the License are distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the [LICENSE](LICENSE) file for the specific language governing permissions, patent grants, trademark exclusions, and limitations under the License.

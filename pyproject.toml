@@ -8,9 +8,9 @@ version = "0.1.0"
 description = "Production-grade hands-on Jupyter notebook labs (10 modules) for LLMOps & Agentic Systems, designed for experienced classical MLOps engineers."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 authors = [
-    { name = "Staff LLMOps & AI Systems Engineering" },
+    { name = "Andrea Head" },
 ]
 dependencies = [
     "openai>=1.58.0",
