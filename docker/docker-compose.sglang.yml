@@ -1,0 +1,35 @@
+services:
+  sglang:
+    image: lmsysorg/sglang:v0.4.1-cu124
+    container_name: llmops-sglang
+    runtime: nvidia
+    ipc: host
+    ports:
+      - "30000:30000"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    entrypoint: python3 -m sglang.launch_server
+    command: >
+      --model-path ${SGLANG_MODEL:-Qwen/Qwen2.5-3B-Instruct}
+      --host 0.0.0.0
+      --port 30000
+      --dtype bfloat16
+      --context-length 8192
+      --mem-fraction-static 0.85
+      --chunked-prefill-size 4096
+      --grammar-backend xgrammar
+      --api-key ${SGLANG_API_KEY:-local-sglang-token}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:30000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10

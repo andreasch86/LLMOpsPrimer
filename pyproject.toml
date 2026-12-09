@@ -1,0 +1,112 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llmops-agentic-labs"
+version = "0.1.0"
+description = "Production-grade hands-on Jupyter notebook labs (10 modules) for LLMOps & Agentic Systems, designed for experienced classical MLOps engineers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Staff LLMOps & AI Systems Engineering" },
+]
+dependencies = [
+    "openai>=1.58.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.28.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "matplotlib>=3.9.0",
+    "tabulate>=0.9.0",
+    "rich>=13.9.0",
+    "jsonschema>=4.23.0",
+    "tiktoken>=0.8.0",
+    "psutil>=6.1.0",
+    "jupyterlab>=4.3.0",
+    "ipykernel>=6.29.0",
+    "nbformat>=5.10.4",
+    "ipywidgets>=8.1.5",
+]
+
+[project.optional-dependencies]
+inference = [
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "accelerate>=1.1.0",
+    "huggingface-hub>=0.26.0",
+    "llama-cpp-python>=0.3.2; sys_platform != 'win32'",
+    # GPU-only serving engines (install on Linux + CUDA hosts):
+    # "vllm>=0.6.4",
+    # "sglang[all]>=0.4.0",
+    # "autoawq>=0.2.7",
+]
+finetuning = [
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "datasets>=3.1.0",
+    "accelerate>=1.1.0",
+    "peft>=0.13.2",
+    "trl>=0.12.2",
+    "scipy>=1.14.0",
+    "bitsandbytes>=0.44.1; sys_platform == 'linux'",
+    # Optional 2x faster QLoRA kernels on NVIDIA GPUs:
+    # "unsloth",
+]
+rag = [
+    "qdrant-client>=1.12.1",
+    "rank-bm25>=0.2.2",
+    "sentence-transformers>=3.3.1",
+    "scikit-learn>=1.5.2",
+    "psycopg[binary]>=3.2.3",
+    "pgvector>=0.3.6",
+]
+agents = [
+    "langgraph>=0.2.60",
+    "langgraph-checkpoint-sqlite>=2.0.1",
+    "langchain-core>=0.3.28",
+    "langchain-openai>=0.2.14",
+    "mcp>=1.2.0",
+    "pydantic-ai>=0.0.16",
+]
+evals = [
+    "opentelemetry-api>=1.29.0",
+    "opentelemetry-sdk>=1.29.0",
+    "opentelemetry-exporter-otlp>=1.29.0",
+    "openinference-semantic-conventions>=0.1.12",
+    "arize-phoenix-otel>=0.7.0",
+    "langfuse>=2.57.0",
+    "sentence-transformers>=3.3.1",
+    "pytest>=8.3.4",
+]
+ssm = [
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "einops>=0.8.0",
+    "accelerate>=1.1.0",
+    # Optional CUDA-accelerated Selective Scan kernels (Linux + NVIDIA GPU only):
+    # "causal-conv1d>=1.4.0",
+    # "mamba-ssm>=2.2.2",
+]
+all = [
+    "llmops-agentic-labs[inference,finetuning,rag,agents,evals,ssm]",
+]
+dev = [
+    "pytest>=8.3.4",
+    "ruff>=0.8.4",
+    "nbconvert>=7.16.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "scripts"]
+pythonpath = ["."]

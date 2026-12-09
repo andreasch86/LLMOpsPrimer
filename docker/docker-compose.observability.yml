@@ -1,0 +1,24 @@
+services:
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: llmops-phoenix
+    ports:
+      - "6006:6006"   # Phoenix UI & OTLP HTTP collector (/v1/traces)
+      - "4317:4317"   # OTLP gRPC collector
+    environment:
+      - PHOENIX_WORKING_DIR=/phoenix-data
+    volumes:
+      - phoenix_data:/phoenix-data
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    container_name: llmops-qdrant
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC API
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  phoenix_data:
+  qdrant_data:
