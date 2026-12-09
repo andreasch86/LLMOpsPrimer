@@ -110,20 +110,74 @@ python scripts/validate_repo.py
 
 ---
 
+## Running on Google Colab (Free Cloud GPU & Zero Local Setup)
+
+You can open, dissect, and run every notebook in this repository directly in your browser using **Google Colab** (including Colab's free **NVIDIA T4 16 GB GPU**, which is sufficient for live 3B 4-bit QLoRA training in Lab 01).
+
+### 1. Open a Notebook
+Click any **Open in Colab** badge in the [10-Week Execution Guide](#10-week-execution-guide-classical-mlops---staff-llmops) below, or navigate directly to:
+```text
+https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/<notebook_name>.ipynb
+```
+
+### 2. Select Your Runtime
+- **GPU Labs (`01`, `02`, `09`, `10`):** In Colab, click **Runtime → Change runtime type → T4 GPU**. *(Lab 01 automatically detects T4 hardware and switches from `bf16` to `fp16`.)*
+- **CPU / API Labs (`03`, `05`, `06`, `07`, `08`):** The default **CPU** runtime works cleanly.
+
+### 3. Run the Bootstrap Cell First
+Because Colab opens only the single `.ipynb` file (without `src/utils/`), insert **one code cell at the very top** of the notebook and run it before Cell 1:
+
+```python
+# 1. Clone the repository so `src/utils/` is available
+!git clone https://github.com/andreasch86/LLMOpsPrimer.git
+%cd LLMOpsPrimer
+
+# 2. Install core dependencies (required for every lab)
+!pip install -q -e .
+
+# 3. Uncomment ONLY the optional group needed for your current lab:
+# !pip install -q -e ".[finetuning]"   # Lab 01 (with T4 GPU enabled)
+# !pip install -q -e ".[inference]"    # Labs 02, 04
+# !pip install -q -e ".[rag]"          # Lab 05
+# !pip install -q -e ".[agents]"       # Labs 06, 07
+# !pip install -q -e ".[evals]"        # Lab 08
+# !pip install -q -e ".[ssm]"          # Labs 09, 10
+```
+
+### 4. (Optional) Pass an API Key Safely via Colab Secrets
+For labs that call an inference endpoint (`01` live baseline, `03`, `06`, `07`, `08`), store `OPENAI_API_KEY` in Colab's left sidebar (**Secrets / Key icon**), toggle **Notebook access** on, and run:
+
+```python
+import os
+from google.colab import userdata
+
+os.environ["LLMOPS_BACKEND"] = "openai"
+os.environ["OPENAI_API_KEY"] = userdata.get("OPENAI_API_KEY")
+os.environ["OPENAI_MODEL"] = "gpt-4o-mini"
+```
+
+> **No API key yet?** Lab 01 still runs end-to-end without an endpoint by falling back to verified reference baseline scores.
+
+### Colab Notes & Limitations
+- **Ephemeral filesystem:** Colab resets local files when a runtime disconnects. Download any trained LoRA adapters (`outputs/`) or mount Google Drive (`from google.colab import drive; drive.mount('/content/drive')`) to persist results.
+- **Docker stacks (`docker/*.yml`):** Docker containers (`vLLM`, `SGLang`, local `Arize Phoenix`) cannot run inside Colab. Labs 04, 05, and 08 still run in Colab using their built-in analytical VRAM calculator, in-memory Qdrant (`:memory:`), and cloud/mock modes.
+
+---
+
 ## 10-Week Execution Guide (Classical MLOps -> Staff LLMOps)
 
-| Week | Notebook | Core Systems Focus | Classical MLOps Parallel | Key Deliverable / Artifact |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | [`01_peft_qlora_finetuning.ipynb`](notebooks/01_peft_qlora_finetuning.ipynb) | NF4 double quantisation, LoRA rank (`r`) / `alpha` scaling, target modules, catastrophic forgetting measurement. | Transfer learning & feature-store drift -> adapter capacity vs. general capability retention. | Trained SQL/JSON LoRA adapter + before/after forgetting delta table. |
-| **2** | [`02_quantisation_and_inference_benchmarking.ipynb`](notebooks/02_quantisation_and_inference_benchmarking.ipynb) | Prefill (compute-bound) vs. Decode (memory-bandwidth-bound), FP16 vs. AWQ vs. GGUF Q4_K_M, TTFT/TPOT/VRAM Pareto curve. | ONNX/TensorRT throughput profiling -> Roofline & KV-bandwidth profiling. | Multi-format latency/VRAM benchmark plots across prompt lengths & batch sizes. |
-| **3** | [`03_synthetic_data_distillation.ipynb`](notebooks/03_synthetic_data_distillation.ipynb) | Sequence-level distillation, teacher CoT sampling, rejection sampling via deterministic verifiers (SQLite + JSON Schema), dedup. | Weak supervision / programmatic labeling (Snorkel) -> execution-verified synthetic corpora. | Clean, execution-verified JSONL SFT dataset ready for Notebook 01. |
-| **4** | [`04_local_serving_and_vram_sizing.ipynb`](notebooks/04_local_serving_and_vram_sizing.ipynb) | Exact KV-cache memory equations (GQA/MQA/FP8), continuous batching, Automatic Prefix Caching (APC), guided FSM JSON decoding. | Triton Inference Server capacity planning -> PagedAttention & KV-cache SLO sizing. | Production VRAM sizing calculator + live vLLM/SGLang prefix-cache latency audit. |
-| **5** | [`05_hybrid_rag_and_reranking.ipynb`](notebooks/05_hybrid_rag_and_reranking.ipynb) | Dense bi-encoders vs. BM25 lexical recall, Reciprocal Rank Fusion (RRF), Cross-Encoder reranking, Recall@5 & MRR ablations. | Two-stage recommendation retrieval (ANN + GBDT ranker) -> Hybrid RAG + reranker latency budget. | Quantified 4-way retrieval ablation table on Qdrant in-memory / `pgvector`. |
-| **6** | [`06_agentic_patterns_from_scratch.ipynb`](notebooks/06_agentic_patterns_from_scratch.ipynb) | Raw tool-calling loops: ReAct (step/token budgets + error self-correction), Plan-and-Execute (replanning), Reflection (deterministic verifier). | DAG orchestration (Airflow) -> non-deterministic bounded control loops. | Zero-framework Python implementations of 3 core agent architectures. |
-| **7** | [`07_production_multi_agent_workflows.ipynb`](notebooks/07_production_multi_agent_workflows.ipynb) | Typed StateGraph (Orchestrator–Worker), local MCP tool server over stdio, SQLite checkpoint durability, Human-in-the-Loop interrupts. | Durable workflow engines (Temporal) -> stateful checkpointed multi-agent graphs. | Resumable LangGraph multi-agent system with live MCP tools & HITL write approval. |
-| **8** | [`08_evals_tracing_and_guardrails.ipynb`](notebooks/08_evals_tracing_and_guardrails.ipynb) | CI evaluation gate (deterministic + RAG + Agent Trajectory evals), OpenTelemetry OTLP spans (Phoenix/Langfuse), semantic caching. | Regression gates + Prometheus/Jaeger -> LLM CI evals, span attribution & cost guardrails. | Automated CI eval runner emitting structured pass/fail gates & OTLP traces. |
-| **9** | [`09_mamba_ssm_vs_transformer_benchmark.ipynb`](notebooks/09_mamba_ssm_vs_transformer_benchmark.ipynb) | Selective State Space Models (Mamba / Mamba-2), $O(1)$ recurrent state vs. $O(L)$ KV cache, 1K–32K TPOT/VRAM scaling, fixed-state recall limits. | Streaming Kalman filters / RNNs -> hardware-aware selective SSMs & memory-recall Pareto curves. | Pure-PyTorch Selective SSM + 1K–32K benchmark plots & associative recall accuracy curve. |
-| **10** | [`10_hybrid_ssm_transformer_and_moe_experiments.ipynb`](notebooks/10_hybrid_ssm_transformer_and_moe_experiments.ipynb) | Jamba/Zamba Hybrid SSM–Attention (3:1 / 7:1 ratios), Sparse MoE FFN with top-$k$ routing & load-balancing auxiliary loss, active vs. total params. | Multi-expert ensembles & sparse feature routing -> Hybrid SSM+Attention+MoE serving economics. | Modular PyTorch LM + 4-way architecture ablation table (VRAM, active params, recall). |
+| Week | Notebook | Colab | Core Systems Focus | Classical MLOps Parallel | Key Deliverable / Artifact |
+| :---: | :--- | :---: | :--- | :--- | :--- |
+| **1** | [`01_peft_qlora_finetuning.ipynb`](notebooks/01_peft_qlora_finetuning.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/01_peft_qlora_finetuning.ipynb) | NF4 double quantisation, LoRA rank (`r`) / `alpha` scaling, target modules, catastrophic forgetting measurement. | Transfer learning & feature-store drift -> adapter capacity vs. general capability retention. | Trained SQL/JSON LoRA adapter + before/after forgetting delta table. |
+| **2** | [`02_quantisation_and_inference_benchmarking.ipynb`](notebooks/02_quantisation_and_inference_benchmarking.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/02_quantisation_and_inference_benchmarking.ipynb) | Prefill (compute-bound) vs. Decode (memory-bandwidth-bound), FP16 vs. AWQ vs. GGUF Q4_K_M, TTFT/TPOT/VRAM Pareto curve. | ONNX/TensorRT throughput profiling -> Roofline & KV-bandwidth profiling. | Multi-format latency/VRAM benchmark plots across prompt lengths & batch sizes. |
+| **3** | [`03_synthetic_data_distillation.ipynb`](notebooks/03_synthetic_data_distillation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/03_synthetic_data_distillation.ipynb) | Sequence-level distillation, teacher CoT sampling, rejection sampling via deterministic verifiers (SQLite + JSON Schema), dedup. | Weak supervision / programmatic labeling (Snorkel) -> execution-verified synthetic corpora. | Clean, execution-verified JSONL SFT dataset ready for Notebook 01. |
+| **4** | [`04_local_serving_and_vram_sizing.ipynb`](notebooks/04_local_serving_and_vram_sizing.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/04_local_serving_and_vram_sizing.ipynb) | Exact KV-cache memory equations (GQA/MQA/FP8), continuous batching, Automatic Prefix Caching (APC), guided FSM JSON decoding. | Triton Inference Server capacity planning -> PagedAttention & KV-cache SLO sizing. | Production VRAM sizing calculator + live vLLM/SGLang prefix-cache latency audit. |
+| **5** | [`05_hybrid_rag_and_reranking.ipynb`](notebooks/05_hybrid_rag_and_reranking.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/05_hybrid_rag_and_reranking.ipynb) | Dense bi-encoders vs. BM25 lexical recall, Reciprocal Rank Fusion (RRF), Cross-Encoder reranking, Recall@5 & MRR ablations. | Two-stage recommendation retrieval (ANN + GBDT ranker) -> Hybrid RAG + reranker latency budget. | Quantified 4-way retrieval ablation table on Qdrant in-memory / `pgvector`. |
+| **6** | [`06_agentic_patterns_from_scratch.ipynb`](notebooks/06_agentic_patterns_from_scratch.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/06_agentic_patterns_from_scratch.ipynb) | Raw tool-calling loops: ReAct (step/token budgets + error self-correction), Plan-and-Execute (replanning), Reflection (deterministic verifier). | DAG orchestration (Airflow) -> non-deterministic bounded control loops. | Zero-framework Python implementations of 3 core agent architectures. |
+| **7** | [`07_production_multi_agent_workflows.ipynb`](notebooks/07_production_multi_agent_workflows.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/07_production_multi_agent_workflows.ipynb) | Typed StateGraph (Orchestrator–Worker), local MCP tool server over stdio, SQLite checkpoint durability, Human-in-the-Loop interrupts. | Durable workflow engines (Temporal) -> stateful checkpointed multi-agent graphs. | Resumable LangGraph multi-agent system with live MCP tools & HITL write approval. |
+| **8** | [`08_evals_tracing_and_guardrails.ipynb`](notebooks/08_evals_tracing_and_guardrails.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/08_evals_tracing_and_guardrails.ipynb) | CI evaluation gate (deterministic + RAG + Agent Trajectory evals), OpenTelemetry OTLP spans (Phoenix/Langfuse), semantic caching. | Regression gates + Prometheus/Jaeger -> LLM CI evals, span attribution & cost guardrails. | Automated CI eval runner emitting structured pass/fail gates & OTLP traces. |
+| **9** | [`09_mamba_ssm_vs_transformer_benchmark.ipynb`](notebooks/09_mamba_ssm_vs_transformer_benchmark.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/09_mamba_ssm_vs_transformer_benchmark.ipynb) | Selective State Space Models (Mamba / Mamba-2), $O(1)$ recurrent state vs. $O(L)$ KV cache, 1K–32K TPOT/VRAM scaling, fixed-state recall limits. | Streaming Kalman filters / RNNs -> hardware-aware selective SSMs & memory-recall Pareto curves. | Pure-PyTorch Selective SSM + 1K–32K benchmark plots & associative recall accuracy curve. |
+| **10** | [`10_hybrid_ssm_transformer_and_moe_experiments.ipynb`](notebooks/10_hybrid_ssm_transformer_and_moe_experiments.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreasch86/LLMOpsPrimer/blob/main/notebooks/10_hybrid_ssm_transformer_and_moe_experiments.ipynb) | Jamba/Zamba Hybrid SSM–Attention (3:1 / 7:1 ratios), Sparse MoE FFN with top-$k$ routing & load-balancing auxiliary loss, active vs. total params. | Multi-expert ensembles & sparse feature routing -> Hybrid SSM+Attention+MoE serving economics. | Modular PyTorch LM + 4-way architecture ablation table (VRAM, active params, recall). |
 
 ---
 
